@@ -43,7 +43,7 @@ app.use(express.json({ limit: '1mb' }));
 const geminiApiKey = process.env.GEMINI_API_KEY;
 const model = geminiApiKey
   ? new GoogleGenerativeAI(geminiApiKey).getGenerativeModel({
-      model: process.env.GEMINI_MODEL || 'gemini-flash-latest',
+      model: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
     })
   : null;
 
