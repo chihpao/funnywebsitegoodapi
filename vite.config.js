@@ -1,22 +1,25 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 
-export default defineConfig({
-  plugins: [react()],
-  build: {
-    rollupOptions: {
-      output: {
-        manualChunks: undefined
-      }
-    }
-  },
-  server: {
+export default defineConfig(({ mode }) => {
+  const { CHATBOT_PROXY_TARGET = 'http://127.0.0.1:10000' } = loadEnv(mode, process.cwd(), 'CHATBOT_');
+  const backend = { target: CHATBOT_PROXY_TARGET, changeOrigin: true };
+
+  return {
+    plugins: [react()],
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks: undefined,
+        },
+      },
+    },
+    server: {
       port: 8080,
-      proxy: {  // 修正這裡
-        '/api/chatbot': {
-          target: 'http://localhost:4000',
-          changeOrigin: true,
-        }
-      }
-    }
-  });
+      proxy: {
+        '/api': backend,
+        '/health': backend,
+      },
+    },
+  };
+});

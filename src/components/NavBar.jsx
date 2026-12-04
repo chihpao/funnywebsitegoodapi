@@ -3,6 +3,7 @@ import { Disclosure } from '@headlessui/react';
 import { Bars3Icon, BellIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import { Link, useNavigate } from 'react-router-dom';
 import '@fortawesome/fontawesome-free/css/all.min.css';
+import '../styles/navbar.css'; // 導入自定義導航選單樣式
 
 /**
  * 導航選項配置
@@ -128,7 +129,7 @@ export default function NavBar() {
   return (
     <>
     <div className="h-16"></div>
-    <Disclosure as="nav" className="bg-white border-b border-gray-200 fixed top-0 w-full z-50">
+    <Disclosure as="nav" className="bg-white border-b border-gray-200 w-full z-50">
       {({ open, close }) => (
         <>
           <div className="mx-auto max-w-7xl px-2 sm:px-6 lg:px-8">
@@ -151,8 +152,8 @@ export default function NavBar() {
                 <NavBarLink className="" imgClassName="h-16 mr-2 hidden sm:block" spanClassName="hidden sm:block" to="/" />
               </div>
               
-              {/* 中間導航項目 */}
-              <div className="hidden sm:flex sm:space-x-4 sm:justify-center w-2/4">
+              {/* 中間導航項目 - 設置為固定置頂 */}
+              <div className="hidden sm:flex sm:space-x-6 sm:justify-center fixed top-0 left-1/2 transform -translate-x-1/2 bg-white/95 backdrop-blur-sm py-3 px-8 z-50 shadow-lg rounded-b-xl transition-all duration-300 ease-in-out border-b border-gray-200 border-x nav-center-items">
                 {navigation.filter(item => item.name !== '關於作者').map((item) => (
                   <div key={item.name} className="relative dropdown">
                     <button
@@ -168,7 +169,7 @@ export default function NavBar() {
                     </button>
                     {item.subMenu && isDropdownOpen && activeDropdown === item.name && (
                       <div
-                        className="absolute left-0 top-full mt-2 w-48 bg-white shadow-lg rounded-md z-50"
+                        className="absolute left-0 top-full mt-2 w-48 bg-white/95 backdrop-blur-sm shadow-lg rounded-md z-50 border border-gray-200 dropdown-menu"
                       >
                         {item.subMenu.map((subItem) => (
                           <Link
@@ -195,8 +196,8 @@ export default function NavBar() {
                   </div>
                 ))}
               </div>
-              {/* 右側「關於作者」 */}
-              <div className="hidden sm:flex sm:items-center sm:justify-end w-1/4 pr-4">
+              {/* 右側「關於作者」- 移到最右邊並保持空間 */}
+              <div className="hidden sm:flex sm:items-center sm:justify-end fixed top-0 right-6 py-3 z-50 bg-white/95 backdrop-blur-sm px-4 rounded-b-lg shadow-md transition-all duration-300 ease-in-out border-b border-gray-200 border-x nav-right-items">
                 {navigation.filter(item => item.name === '關於作者').map((item) => (
                   <div key={item.name} className="relative dropdown">
                     <button
@@ -212,7 +213,7 @@ export default function NavBar() {
                     </button>
                     {item.subMenu && isDropdownOpen && activeDropdown === item.name && (
                       <div
-                        className="absolute right-0 top-full mt-2 w-48 bg-white shadow-lg rounded-md z-50"
+                        className="absolute right-0 top-full mt-2 w-48 bg-white/95 backdrop-blur-sm shadow-lg rounded-md z-50 border border-gray-200 dropdown-menu"
                       >
                         {item.subMenu.map((subItem) => (
                           <Link

@@ -60,17 +60,17 @@ const InteractiveComponent = () => {
 
   return (
     <>
-      <div className="p-4">
+      <div className="nav-content-spacing page-container">
         {moveAnimation01}
-        <div className="container mx-auto">
-          <div className="flex justify-center mb-4">
+        <div className="container mx-auto section-spacing">
+          <div className="flex justify-center element-spacing-lg">
             <div
               dangerouslySetInnerHTML={{
                 __html: `<lottie-player src="https://lottie.host/09c5791a-cce0-4f1a-9c4d-ae566c66f782/TdlWd2BQ6h.json" background="##FFFFFF" speed="1" style="width: 300px; height: 300px" loop autoplay></lottie-player>`,
               }}
             />
           </div>
-          <div className="container mx-auto text-left">
+          <div className="container mx-auto text-left content-spacing">
             <div className="text-lg">
               嗨，我是
               <div className="highlight-blackbg mt-4">
@@ -102,8 +102,8 @@ const InteractiveComponent = () => {
               所以，現在的我每天都在生活與工作中尋找平衡：減肥和珍奶之間，代碼和美感之間，笑點和 Bug 之間。誰說資訊人員一定枯燥無聊？就算程式寫得半調子，我也要當最有趣的那個！
             </div>
             <hr className="w-full border-none h-0.5 bg-gradient-to-r from-black via-transparent to-black my-5 animate-gradient" />
-            <div className="text-2xl animate-move mt-4 font-bold">關於現在和未來</div>
-            <div className="text-xl mt-4 animate-fade-in-up">
+            <div className="text-2xl animate-move element-spacing-md font-bold">關於現在和未來</div>
+            <div className="text-xl element-spacing-md animate-fade-in-up">
               在時間的長河中，現在是唯一的真實，未來是無限的可能。每一刻的選擇，都在塑造我們的命運。
             </div>
             <hr className="w-full border-none h-0.5 bg-gradient-to-r from-black via-transparent to-black my-5 animate-gradient" />
@@ -111,6 +111,7 @@ const InteractiveComponent = () => {
         </div>
         {/* <InteractiveBallsWithMarquee /> */}
       </div>
+      <div className="page-bottom-spacing"></div>
     </>
   );
 };

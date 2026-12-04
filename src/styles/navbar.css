@@ -1,0 +1,58 @@
+/* 導航選單樣式 */
+
+/* 中間導航項目樣式 */
+.nav-center-items {
+  transition: all 0.3s ease-in-out;
+}
+
+.nav-center-items button {
+  padding: 0.5rem 1rem;
+  border-radius: 0.375rem;
+  font-size: 1.125rem;
+  font-weight: 500;
+  transition: all 0.2s ease-in-out;
+}
+
+.nav-center-items button:hover {
+  transform: scale(1.05);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  background-color: #f3f4f6;
+}
+
+/* 右側關於作者按鈕樣式 */
+.nav-right-items {
+  transition: all 0.3s ease-in-out;
+}
+
+.nav-right-items button {
+  padding: 0.5rem 1rem;
+  border-radius: 0.375rem;
+  font-size: 1.125rem;
+  font-weight: 500;
+  transition: all 0.2s ease-in-out;
+}
+
+.nav-right-items button:hover {
+  transform: scale(1.05);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  background-color: #f3f4f6;
+}
+
+/* 下拉選單樣式 */
+.dropdown-menu {
+  background-color: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(8px);
+  border: 1px solid #e5e7eb;
+  border-radius: 0.375rem;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  transition: all 0.2s ease-in-out;
+}
+
+.dropdown-menu a {
+  transition: all 0.2s ease-in-out;
+}
+
+.dropdown-menu a:hover {
+  background-color: #f3f4f6;
+  transform: translateX(5px);
+}

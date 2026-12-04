@@ -4,6 +4,7 @@ import Chatbot from 'react-chatbot-kit';
 import config from '../components/chatbot/config';
 import MessageParser from '../components/chatbot/MessageParser';
 import ActionProvider from '../components/chatbot/ActionProvider';
+import { ApiService } from '../services/api';
 import TimestampWrapper from '../components/TimestampWrapper';
 import TypingIndicator from '../components/TypingIndicator';
 import { FiMessageCircle, FiX, FiHelpCircle, FiRefreshCw, FiAlertTriangle } from 'react-icons/fi';
@@ -30,20 +31,14 @@ const ChatbotPage = () => {
   useEffect(() => {
     const checkApiAvailability = async () => {
       try {
-        // 獲取環境變量或使用默認值
-        const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:10000';
-        console.log("嘗試連接 API:", `${apiBaseUrl}/api/joke`);
-        
         // 添加超時設置以避免長時間等待
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 5000); // 5秒超時
         
-        // 進行 API 檢查 - 使用笑話 API 作為健康檢查端點
-        const response = await fetch(`${apiBaseUrl}/api/joke`, {
-          signal: controller.signal
-        });
-        
-        clearTimeout(timeoutId);
+        const response = await fetch(ApiService.getApiUrl('/health'), {
+          signal: controller.signal,
+          cache: 'no-store',
+        }).finally(() => clearTimeout(timeoutId));
         
         if (!response.ok) {
           throw new Error(`API 服務返回錯誤，狀態碼: ${response.status}`);
@@ -207,6 +202,7 @@ const ChatbotPage = () => {
         {typingEffect && <div className="typing-indicator">AI 正在思考中...</div>}
         <Chatbot
           config={config}
+          placeholderText={config.placeholderText}
           messageParser={MessageParser}
           actionProvider={ActionProvider}
           saveMessages={saveMessages}

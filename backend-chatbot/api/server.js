@@ -40,10 +40,12 @@ app.use(express.json({ limit: '1mb' }));
 /**
  * Google Gemini AI 配置
  */
-// 初始化 Google Generative AI 客戶端
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-// 選擇 Gemini 模型 (gemini-1.5-flash 適合快速回應的場景)
-const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+const geminiApiKey = process.env.GEMINI_API_KEY;
+const model = geminiApiKey
+  ? new GoogleGenerativeAI(geminiApiKey).getGenerativeModel({
+      model: process.env.GEMINI_MODEL || 'gemini-flash-latest',
+    })
+  : null;
 
 /**
  * 使用 Google Gemini API 生成回應的函數
@@ -52,52 +54,51 @@ const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
  * @throws {Error} - 如果 API 調用失敗
  */
 async function generateGeminiResponse(userMessage) {
-  try {
-    // 呼叫 Gemini API 生成內容
-    const result = await model.generateContent(userMessage);
-    // 提取回應文字
-    const responseText = result.response.text();
-    console.log("Gemini API 回應:", responseText);
-    return responseText;
-  } catch (error) {
-    console.error("Gemini API 錯誤:", error);
-    throw error; // 將錯誤向上傳遞，由調用者處理
-  }
+  const result = await model.generateContent(userMessage);
+  return result.response.text();
 }
 
 // ===== API 端點 =====
 
 // 1. 聊天機器人 API
 app.post('/api/chatbot', async (req, res) => {
-  const userMessage = req.body.message;
-  console.log("收到前端聊天訊息:", userMessage);
+  const userMessage = typeof req.body?.message === 'string' ? req.body.message.trim() : '';
+  res.setHeader('Cache-Control', 'no-store');
   
   if (!userMessage) {
     return res.status(400).json({ reply: "請提供訊息內容" });
+  }
+
+  if (!model) {
+    return res.status(503).json({ reply: 'AI 服務尚未設定，請稍後再試。' });
   }
 
   try {
     const aiResponse = await generateGeminiResponse(userMessage);
     res.json({ reply: aiResponse });
   } catch (error) {
-    console.error("AI 回應生成錯誤:", error);
-    res.status(500).json({ 
-      reply: "與 AI 服務通訊時發生錯誤，請稍後再試。",
-      error: error.message
-    });
+    console.error('AI 回應生成失敗', error.status || error.name);
+    res.status(502).json({ reply: '與 AI 服務通訊時發生錯誤，請稍後再試。' });
   }
 });
 
 // 2. 笑話 API
 app.get('/api/joke', async (req, res) => {
   try {
-    const response = await axios.get('https://official-joke-api.appspot.com/random_joke');
-    console.log('笑話 API 回應:', response.data);
-    res.json(response.data);
+    const { data } = await axios.get('https://official-joke-api.appspot.com/random_joke', { timeout: 2500 });
+    if (typeof data?.setup === 'string' && typeof data?.punchline === 'string') {
+      return res.json(data);
+    }
   } catch (error) {
-    console.error('取得笑話時發生錯誤:', error);
-    res.status(500).json({ error: '無法取得笑話', details: error.message });
+    console.warn('笑話來源暫時無法使用', error.code || error.response?.status);
   }
+  const localJokes = [
+    { setup: '貓咪為什麼坐在電腦前？', punchline: '牠在等滑鼠出現。' },
+    { setup: '程式設計師上咖啡館會點什麼？', punchline: 'Java。' },
+    { setup: '為什麼橘貓不用設鬧鐘？', punchline: '牠的肚子會準時響。' },
+  ];
+  res.setHeader('Cache-Control', 'no-store');
+  return res.json(localJokes[Math.floor(Math.random() * localJokes.length)]);
 });
 
 // 3. 迷因 API
@@ -154,12 +155,8 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: '伺服器錯誤', details: err.message });
 });
 
-// 啟動服務器
-app.listen(port, () => {
-  console.log(`API 服務運行於 http://localhost:${port}`);
-  console.log(`聊天機器人 API 端點: http://localhost:${port}/api/chatbot`);
-  console.log(`笑話 API 端點: http://localhost:${port}/api/joke`);
-  console.log(`迷因 API 端點: http://localhost:${port}/api/memes`);
-  console.log(`貓咪 API 端點: http://localhost:${port}/api/cats`);
-  console.log(`狗狗 API 端點: http://localhost:${port}/api/dogs`);
-});
+module.exports = app;
+
+if (require.main === module) {
+  app.listen(port, () => console.log("API 服務運行於連接埠 ", port));
+}

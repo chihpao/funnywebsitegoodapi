@@ -210,84 +210,7 @@ function HeroSection() {
   );
 }
 
-function TransitionSection() {
-  return (
-    <div className="relative h-[40px] md:h-[60px] overflow-hidden bg-gradient-to-b from-transparent to-gray-900 -mt-1 -mb-1">
-      <motion.div
-        className="absolute inset-0"
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        viewport={{ once: true }}
-      >
-        <svg
-          className="absolute w-full h-full"
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 1000 100"
-        >
-          {[...Array(8)].map((_, i) => (
-            <motion.path
-              key={i}
-              d={`M 500 50 L ${
-                500 + 250 * Math.cos((i * Math.PI) / 4)
-              } ${50 + 250 * Math.sin((i * Math.PI) / 4)}`}
-              stroke="rgba(255,255,255,0.6)"
-              strokeWidth="3"
-              fill="none"
-              animate={{
-                opacity: [0.3, 0.8, 0.3],
-                pathLength: [0, 1, 0],
-                strokeWidth: ["3px", "4px", "3px"],
-              }}
-              style={{
-                willChange: "transform",
-                transformOrigin: "500px 50px",
-              }}
-            />
-          ))}
-          <motion.circle
-            cx="500"
-            cy="50"
-            r="10"
-            fill="rgba(255,255,255,0.9)"
-            animate={{
-              scale: [1, 3, 1],
-              opacity: [0.9, 0.4, 0.9],
-              r: [10, 15, 10],
-            }}
-            transition={{
-              duration: 2,
-              repeat: Infinity,
-              ease: "easeInOut",
-            }}
-            style={{
-              filter: "drop-shadow(0 0 4px rgba(255,255,255,0.8))",
-            }}
-          />
-          <motion.circle
-            cx="500"
-            cy="50"
-            r="20"
-            stroke="rgba(255,255,255,0.6)"
-            strokeWidth="3"
-            fill="none"
-            animate={{
-              scale: [1, 2, 1],
-              opacity: [0.6, 0.2, 0.6],
-            }}
-            transition={{
-              duration: 2,
-              repeat: Infinity,
-              ease: "linear",
-            }}
-            style={{
-              filter: "drop-shadow(0 0 3px rgba(255,255,255,0.6))",
-            }}
-          />
-        </svg>
-      </motion.div>
-    </div>
-  );
-}
+// TransitionSection 組件已被完全移除
 
 function ProjectCard({ project }) {
   return (
@@ -397,9 +320,7 @@ function Timeline() {
 
   return (
     <div className="relative py-16">
-      {/* 已移除中央線 */}
-      
-      {/* 已移除行動裝置中央線 */}
+      {/* 已移除中央線和行動裝置中央線 */}
       
       {/* 時間線項目 */}
       {timelineEvents.map((event, index) => (
@@ -509,12 +430,13 @@ function Timeline() {
 
 function Homepage() {
   return (
-    <div className="bg-gray-50">
+    <div className="bg-gray-50 nav-content-spacing">
       <HeroSection />
-      <TransitionSection />
-      <section className="py-8 px-4 md:px-8">
+      {/* TransitionSection 已完全移除 */}
+      <div className="section-spacing"></div>
+      <section className="page-container section-spacing">
         <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-3 card-grid">
             {projects.map((project) => (
               <ProjectCard key={project.id} project={project} />
             ))}
@@ -538,14 +460,15 @@ function Homepage() {
         </div>
       </section> */}
 
-      <section className="px-4 md:px-8">
+      <section className="page-container section-spacing timeline-spacing">
         <div className="max-w-7xl mx-auto">
-          <h2 className="text-3xl md:text-4xl font-bold text-center mb-8">
+          <h2 className="text-3xl md:text-4xl font-bold text-center element-spacing-lg">
             TaTa成長時間軸
           </h2>
           <Timeline />
         </div>
       </section>
+      <div className="page-bottom-spacing"></div>
     </div>
   );
 }
