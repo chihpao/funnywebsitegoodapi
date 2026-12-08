@@ -5,6 +5,7 @@ import config from '../components/chatbot/config';
 import MessageParser from '../components/chatbot/MessageParser';
 import ActionProvider from '../components/chatbot/ActionProvider';
 import TimestampWrapper from '../components/TimestampWrapper';
+import { ApiService } from '../services/api';
 import TypingIndicator from '../components/TypingIndicator';
 import { FiMessageCircle, FiX, FiHelpCircle, FiRefreshCw, FiAlertTriangle } from 'react-icons/fi';
 import 'react-chatbot-kit/build/main.css';
@@ -32,14 +33,14 @@ const ChatbotPage = () => {
       try {
         // 獲取環境變量或使用默認值
         const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:10000';
-        console.log("嘗試連接 API:", `${apiBaseUrl}/api/joke`);
+        const healthUrl = import.meta.env.BASE_URL === '/stupidcat/' ? ApiService.getApiUrl('/api/joke') : `${apiBaseUrl}/api/joke`;
         
         // 添加超時設置以避免長時間等待
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 5000); // 5秒超時
         
         // 進行 API 檢查 - 使用笑話 API 作為健康檢查端點
-        const response = await fetch(`${apiBaseUrl}/api/joke`, {
+        const response = await fetch(healthUrl, {
           signal: controller.signal
         });
         

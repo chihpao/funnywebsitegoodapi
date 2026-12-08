@@ -22,7 +22,8 @@ function PagePosition() {
 }
 
 export default function App() {
-  return <BrowserRouter>
+  const basename = import.meta.env.BASE_URL.replace(/\/$/, '') || '/';
+  return <BrowserRouter basename={basename}>
     <PagePosition/>
     <div className="tata-site">
       <NavBar />

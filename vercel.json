@@ -3,14 +3,41 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "framework": "vite",
-  "regions": ["hkg1"],
+  "regions": [
+    "hkg1"
+  ],
   "routes": [
     {
       "src": "/api/chatbot",
       "dest": "/pages/api/chatbot"
     },
     {
+      "src": "/stupidcat/api/chatbot",
+      "methods": [
+        "POST",
+        "OPTIONS"
+      ],
+      "dest": "https://backend-chatbot-psi.vercel.app/api/chatbot"
+    },
+    {
+      "src": "/stupidcat/api/(joke|memes|cats|dogs)",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS"
+      ],
+      "dest": "https://backend-chatbot-psi.vercel.app/api/$1"
+    },
+    {
       "handle": "filesystem"
+    },
+    {
+      "src": "/stupidcat/(?:assets|api)(?:/.*)?",
+      "status": 404
+    },
+    {
+      "src": "/stupidcat(?:/.*)?",
+      "dest": "/stupidcat/index.html"
     },
     {
       "src": "/(.*)",

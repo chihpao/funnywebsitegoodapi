@@ -54,7 +54,7 @@ export default function NavBar() {
     <header className="tata-header">
       <nav className="tata-wrap tata-nav" aria-label="主選單" ref={nav}>
         <Link to="/" className="tata-brand" aria-label="Stupid Cat 首頁" onClick={()=>setOpen(false)}>
-          <img src="/NavBarCat01.png" width="36" height="36" alt=""/><span>Stupid Cat</span>
+          <img src={import.meta.env.BASE_URL + 'NavBarCat01.png'} width="36" height="36" alt=""/><span>Stupid Cat</span>
         </Link>
         <button ref={menuButton} type="button" className="tata-icon tata-nav-toggle" aria-label={open?'關閉選單':'開啟選單'} aria-controls="tata-nav-links" aria-expanded={open} onClick={()=>setOpen(o=>!o)}>
           {open ? <X size={23} aria-hidden="true"/> : <Menu size={23} aria-hidden="true"/>}

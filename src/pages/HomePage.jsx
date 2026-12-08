@@ -22,7 +22,7 @@ const photos = [
   ['60% 100%', 'center'],
   ['80% 60%', '15% center'],
   ['80% 60%', '75% center'],
-].map(([desktop, phone], i) => ({ desktop, phone, src: '/tata' + String(i + 1).padStart(2, '0') + '.jpg' }));
+].map(([desktop, phone], i) => ({ desktop, phone, src: import.meta.env.BASE_URL + 'tata' + String(i + 1).padStart(2, '0') + '.jpg' }));
 
 const chapters = [
   { to: '/fun', title: '隨機樂趣', text: '抽張梗圖，或看看別人家的貓狗。', icon: Dice5, tone: 'rose' },

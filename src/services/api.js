@@ -10,6 +10,8 @@ export class ApiService {
      * @returns {string} - 完整的 API URL
      */
     static getApiUrl(endpoint) {
+      const appBase = import.meta.env.BASE_URL;
+      if (appBase === '/stupidcat/') return appBase.slice(0, -1) + endpoint;
       // 從環境變量取得基本 URL，或使用預設的線上服務 URL
       // 注意：確保這裡的備用 URL 指向您實際部署的後端 API 地址
       // 使用 Vercel 部署的後端 API 地址
