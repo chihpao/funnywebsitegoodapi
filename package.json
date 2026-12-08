@@ -3,6 +3,8 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "engines": { "node": "24.x" },
+  "packageManager": "pnpm@10.28.2",
   "scripts": {
     "dev": "concurrently \"cd backend-chatbot && node api/server.js\" \"vite\"",
     "dev:all": "concurrently \"cd server && pnpm run dev\" \"cd backend-chatbot && node api/server.js\" \"vite\"",
