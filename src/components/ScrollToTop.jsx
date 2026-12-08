@@ -18,7 +18,7 @@ export default function ScrollToTop() {
   const scrollToTop = () => {
     window.scrollTo({
       top: 0,
-      behavior: 'smooth'
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
     });
   };
 
@@ -37,6 +37,7 @@ export default function ScrollToTop() {
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.8 }}
           onClick={scrollToTop}
+          aria-label="回到頁首"
           className="fixed bottom-8 right-8 p-3 bg-black/50 backdrop-blur-sm 
                    hover:bg-black/70 text-white rounded-full shadow-lg 
                    transition-all duration-300 z-50"

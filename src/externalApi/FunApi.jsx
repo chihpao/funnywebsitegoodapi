@@ -19,7 +19,8 @@ export const fetchMemes = async () => {
   try {
     const response = await axios.get('https://memes.tw/wtf/api');
     console.log('API response:', response.data);
-    return response.data;
+    if (!Array.isArray(response.data)) throw new Error('Invalid memes response');
+    return response.data.filter(item => item && typeof item.src === 'string' && /^https?:\/\//i.test(item.src));
   } catch (error) {
     console.error('Error fetching memes:', error);
     throw error;
@@ -86,16 +87,13 @@ export const useJoke = () => {
 };
 
 export const useMemes = () => {
-  const { data: memes, loading: memeLoading, error } = useDataFetching(fetchMemes, []);
+  const { data: memes, loading: memeLoading, error, reload: reloadMemes } = useDataFetching(fetchMemes, []);
   const [displayedMemes, setDisplayedMemes] = useState([]);
   const [currentMemeIndex, setCurrentMemeIndex] = useState(-1);
   const [isGenerating, setIsGenerating] = useState(false);
 
   const getAnotherMeme = () => {
-    if (!memes?.length || displayedMemes.length >= memes.length) {
-      alert('已經抓完目前的梗圖');
-      return;
-    }
+    if (!memes?.length || displayedMemes.length >= memes.length) return;
     setIsGenerating(true);
     const availableIndices = Array.from({ length: memes.length }, (_, i) => i)
       .filter(i => !displayedMemes.includes(i));
@@ -118,6 +116,7 @@ export const useMemes = () => {
     currentMemeIndex,
     memeLoading,
     error,
+    reloadMemes,
     isGenerating,
     getAnotherMeme,
     ...memeNavigation
@@ -125,14 +124,14 @@ export const useMemes = () => {
 };
 
 export const useCats = () => {
-  const { data: catImages, loading, reload: loadCatImages } = useDataFetching(fetchCatImages, []);
-  return { catImages, loading, loadCatImages };
+  const { data, loading, error, reload: loadCatImages } = useDataFetching(fetchCatImages, []);
+  return { catImages: Array.isArray(data) ? data : [], loading, error, loadCatImages };
 };
 
 export const useDogs = () => {
-  const { data, loading, reload: loadDogImages } = useDataFetching(fetchDogImages, []);
-  const dogImages = data?.message || [];
-  return { dogImages, loading, loadDogImages };
+  const { data, loading, error, reload: loadDogImages } = useDataFetching(fetchDogImages, []);
+  const dogImages = Array.isArray(data?.message) ? data.message : [];
+  return { dogImages, loading, error, loadDogImages };
 };
 
 export const useFunLogic = () => {
@@ -143,6 +142,7 @@ export const useFunLogic = () => {
     currentMemeIndex,
     memeLoading,
     error,
+    reloadMemes,
     isGenerating,
     getAnotherMeme,
     previous: getPreviousMeme,
@@ -160,6 +160,7 @@ export const useFunLogic = () => {
     meme,
     memeLoading,
     error,
+    reloadMemes,
     isGenerating,
     getAnotherMeme,
     getPreviousMeme,

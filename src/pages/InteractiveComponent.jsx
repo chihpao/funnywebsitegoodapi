@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { moveAnimation01 } from '../components/IntComText.jsx';
-import InteractiveBallsWithMarquee from '../components/InteractiveBallsWithMarquee.jsx';
 
 const InteractiveComponent = () => {
   // 名字動畫State
@@ -15,6 +14,7 @@ const InteractiveComponent = () => {
 
   // 名字切換，每 2850 毫秒
   useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const interval = setInterval(() => {
       setAnimatingOut(true); // 觸發舊文字往上淡出
       setTimeout(() => {
@@ -31,6 +31,7 @@ const InteractiveComponent = () => {
 
   // 年份 (2022) 切換，每 3000 毫秒
   useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const intervalYear = setInterval(() => {
       setAnimatingOutYear(true);
       setTimeout(() => {
@@ -60,17 +61,18 @@ const InteractiveComponent = () => {
 
   return (
     <>
-      <div className="p-4">
+      <main id="site-main" className="tata-wrap tata-essay">
         {moveAnimation01}
+        <header className="tata-fun-header"><p className="tata-kicker"><span>ABOUT PAO</span></p><h1>站長自我介紹</h1><p>一篇留著自嘲的作者手記。</p></header>
         <div className="container mx-auto">
           <div className="flex justify-center mb-4">
             <div
               dangerouslySetInnerHTML={{
-                __html: `<lottie-player src="https://lottie.host/09c5791a-cce0-4f1a-9c4d-ae566c66f782/TdlWd2BQ6h.json" background="##FFFFFF" speed="1" style="width: 300px; height: 300px" loop autoplay></lottie-player>`,
+                __html: `<lottie-player src="https://lottie.host/09c5791a-cce0-4f1a-9c4d-ae566c66f782/TdlWd2BQ6h.json" background="##FFFFFF" speed="1" style="width: min(270px, 78vw); height: min(270px, 78vw)" ${window.matchMedia('(prefers-reduced-motion: reduce)').matches ? '' : 'loop autoplay'}></lottie-player>`,
               }}
             />
           </div>
-          <div className="container mx-auto text-left">
+          <div className="tata-essay-body">
             <div className="text-lg">
               嗨，我是
               <div className="highlight-blackbg mt-4">
@@ -109,8 +111,7 @@ const InteractiveComponent = () => {
             <hr className="w-full border-none h-0.5 bg-gradient-to-r from-black via-transparent to-black my-5 animate-gradient" />
           </div>
         </div>
-        {/* <InteractiveBallsWithMarquee /> */}
-      </div>
+      </main>
     </>
   );
 };

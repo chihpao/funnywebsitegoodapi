@@ -1,254 +1,78 @@
-import React from 'react';
-import { Routes, Route, useNavigate } from 'react-router-dom';
-import { useFunLogic } from '../externalApi/FunApi';
-import '@fortawesome/fontawesome-free/css/all.min.css';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Cat, Dice5, Dog, Shuffle } from 'lucide-react';
+import { useMemes, useCats, useDogs } from '../externalApi/FunApi';
 
-const LoadingSpinner = () => (
-  <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-gray-900 mx-auto"></div>
-);
+const options = [
+  { slug:'memes', title:'隨機梗圖', detail:'來一張意料之外的梗圖。', tone:'rose', Icon:Dice5 },
+  { slug:'cats', title:'隨機貓圖', detail:'輪到別人家的小貓出場。', tone:'sage', Icon:Cat },
+  { slug:'dogs', title:'隨機狗圖', detail:'換下一組，看看會遇到哪隻狗。', tone:'yellow', Icon:Dog },
+];
 
-const Button = ({ onClick, disabled, children, className }) => (
-  <button
-    onClick={onClick}
-    disabled={disabled}
-    className={`px-4 py-2 text-white rounded-md transition-colors duration-300 ${className}`}
-  >
+function FunFrame({ title, subtitle, nested, children }) {
+  return <main className="tata-wrap tata-fun" id="site-main">
+    {nested && <Link to="/fun" className="tata-back"><ArrowLeft size={16} aria-hidden="true"/> 返回隨機樂趣</Link>}
+    <header className="tata-fun-header"><p className="tata-kicker"><span>PLAY TIME</span></p><h1>{title}</h1><p>{subtitle}</p></header>
     {children}
-  </button>
-);
+  </main>;
+}
 
-const MemeSection = ({
-  meme,
-  memeLoading,
-  isGenerating,
-  getPreviousMeme,
-  getAnotherMeme,
-  getNextMeme,
-  currentMemeIndex,
-  displayedMemes,
-}) => (
-  <div className="w-full min-h-[calc(100vh-60px)] flex flex-col items-center justify-center py-8 px-4 bg-white">
-    <div className="w-full max-w-7xl mx-auto bg-white rounded-xl shadow-xl overflow-hidden">
-      <div className="flex justify-between items-center p-6 border-b">
-        <h2 className="text-3xl font-bold text-gray-800">隨機迴因</h2>
-        <div className="flex space-x-4">
-          <Button
-            onClick={getPreviousMeme}
-            className="bg-purple-500 hover:bg-purple-700"
-            disabled={currentMemeIndex <= 0}
-          >
-            <i className="fas fa-arrow-left"></i>
-          </Button>
-          <Button
-            onClick={getAnotherMeme}
-            className="bg-blue-500 hover:bg-blue-700"
-            disabled={memeLoading || isGenerating}
-          >
-            {isGenerating ? (
-              <div className="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-white mx-auto"></div>
-            ) : (
-              <i className="fas fa-random"></i>
-            )}
-          </Button>
-          <Button
-            onClick={getNextMeme}
-            className="bg-orange-500 hover:bg-orange-700"
-            disabled={currentMemeIndex >= displayedMemes.length - 1}
-          >
-            <i className="fas fa-arrow-right"></i>
-          </Button>
-        </div>
-      </div>
-      <div className="relative w-full h-[70vh] flex justify-center items-center p-6 bg-gray-50">
-        {memeLoading ? (
-          <LoadingSpinner />
-        ) : meme ? (
-          <img
-            src={meme.src}
-            alt={meme.title}
-            className="max-w-full max-h-full object-contain rounded-md shadow-md"
-          />
-        ) : (
-          <div className="text-center text-gray-700 text-xl">點藍色按鈕開始</div>
-        )}
-      </div>
+export function FunMainPage() {
+  return <FunFrame title="隨機樂趣" subtitle="不知道要選什麼？先挑一種，剩下的交給運氣。">
+    <div className="tata-fun-cards">
+      {options.map(({slug,title,detail,tone,Icon})=><Link key={slug} to={'/fun/'+slug} className={'tata-fun-card tata-tone-'+tone}>
+        <span className="tata-chapter-icon"><Icon size={24} aria-hidden="true"/></span><span><strong>{title}</strong><small>{detail}</small></span><ArrowUpRight aria-hidden="true" size={19} className="tata-chapter-arrow"/>
+      </Link>)}
     </div>
-  </div>
-);
+  </FunFrame>;
+}
 
-const CatSection = ({ catImages, catLoading, loadCatImages }) => (
-  <div className="w-full min-h-[calc(100vh-60px)] flex flex-col items-center justify-center py-8 px-4 bg-white">
-    <div className="w-full max-w-7xl mx-auto bg-white rounded-xl shadow-xl overflow-hidden">
-      <div className="flex justify-between items-center p-6 border-b">
-        <h2 className="text-3xl font-bold text-gray-800">隨機貓圖</h2>
-        <Button onClick={loadCatImages} className="bg-pink-500 hover:bg-pink-700">
-          更多貓貓
-        </Button>
-      </div>
-      <div className="p-6 bg-gray-50">
-        {catLoading ? (
-          <div className="flex justify-center items-center h-[60vh]">
-            <LoadingSpinner />
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-            {catImages.map((cat, index) => (
-              <div key={index} className="aspect-square rounded-lg overflow-hidden shadow-md hover:shadow-xl transition-all duration-300">
-                <img src={cat.url} alt="貓貓" className="w-full h-full object-cover" />
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
-  </div>
-);
-
-const DogSection = ({ dogImages, dogLoading, loadDogImages }) => (
-  <div className="w-full min-h-[calc(100vh-60px)] flex flex-col items-center justify-center py-8 px-4 bg-white">
-    <div className="w-full max-w-7xl mx-auto bg-white rounded-xl shadow-xl overflow-hidden">
-      <div className="flex justify-between items-center p-6 border-b">
-        <h2 className="text-3xl font-bold text-gray-800">隨機狗圖</h2>
-        <Button onClick={loadDogImages} className="bg-green-500 hover:bg-green-700">
-          更多狗狗
-        </Button>
-      </div>
-      <div className="p-6 bg-gray-50">
-        {dogLoading ? (
-          <div className="flex justify-center items-center h-[60vh]">
-            <LoadingSpinner />
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-            {dogImages.map((dog, index) => (
-              <div key={index} className="aspect-square rounded-lg overflow-hidden shadow-md hover:shadow-xl transition-all duration-300">
-                <img src={dog} alt="狗狗" className="w-full h-full object-cover" />
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
-  </div>
-);
+function ResultImage({ src, alt, lazy=false }) {
+  const [broken,setBroken] = useState(false);
+  if (!src || broken) return <span>這張圖沒有載入，換一張試試。</span>;
+  return <img src={src} alt={alt} decoding="async" loading={lazy?'lazy':'eager'} onError={()=>setBroken(true)}/>;
+}
 
 export function MemesPage() {
-  const {
-    meme,
-    memeLoading,
-    isGenerating,
-    getPreviousMeme,
-    getAnotherMeme,
-    getNextMeme,
-    currentMemeIndex,
-    displayedMemes,
-  } = useFunLogic();
-
-  // 頁面加載時自動滾動到頂部
-  React.useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
-
-  return (
-    <MemeSection
-      meme={meme}
-      memeLoading={memeLoading}
-      isGenerating={isGenerating}
-      getPreviousMeme={getPreviousMeme}
-      getAnotherMeme={getAnotherMeme}
-      getNextMeme={getNextMeme}
-      currentMemeIndex={currentMemeIndex}
-      displayedMemes={displayedMemes}
-    />
-  );
-}
-
-export function CatsPage() {
-  const { catImages, catLoading, loadCatImages } = useFunLogic();
-
-  // 頁面加載時自動滾動到頂部
-  React.useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
-
-  return <CatSection catImages={catImages} catLoading={catLoading} loadCatImages={loadCatImages} />;
-}
-
-export function DogsPage() {
-  const { dogImages, dogLoading, loadDogImages } = useFunLogic();
-
-  // 頁面加載時自動滾動到頂部
-  React.useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
-
-  return <DogSection dogImages={dogImages} dogLoading={dogLoading} loadDogImages={loadDogImages} />;
-}
-
-// 隨機樂趣主頁面，包含三個選項按鈕
-export function FunMainPage() {
-  const navigate = useNavigate();
-
-  // 導航到各個子頁面的函數
-  const navigateToMemes = () => navigate('/fun/memes');
-  const navigateToCats = () => navigate('/fun/cats');
-  const navigateToDogs = () => navigate('/fun/dogs');
-
-  return (
-    <div className="min-h-[calc(100vh-100px)] w-screen flex flex-col items-center justify-center bg-white">
-      <h1 className="text-5xl font-bold text-center text-gray-800 mb-8">隨機樂趣</h1>
-      <p className="text-xl text-gray-600 text-center mb-12">選擇一個類別，探索有趣的內容！</p>
-      
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8 w-full max-w-7xl px-6 mx-auto">
-        {/* 隨機迴因按鈕 */}
-        <div 
-          onClick={navigateToMemes} 
-          className="bg-gradient-to-r from-purple-500 to-indigo-600 rounded-lg p-8 shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer text-center transform hover:scale-105"
-        >
-          <div className="bg-white/20 rounded-full w-24 h-24 flex items-center justify-center mx-auto mb-6">
-            <i className="fas fa-laugh-squint text-white text-4xl"></i>
-          </div>
-          <h2 className="text-3xl font-bold text-white mb-4">隨機迴因</h2>
-          <p className="text-white/90 text-lg">探索最有趣的網路迴因</p>
-        </div>
-
-        {/* 隨機貓圖按鈕 */}
-        <div 
-          onClick={navigateToCats} 
-          className="bg-gradient-to-r from-pink-500 to-rose-500 rounded-lg p-8 shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer text-center transform hover:scale-105"
-        >
-          <div className="bg-white/20 rounded-full w-24 h-24 flex items-center justify-center mx-auto mb-6">
-            <i className="fas fa-cat text-white text-4xl"></i>
-          </div>
-          <h2 className="text-3xl font-bold text-white mb-4">隨機貓圖</h2>
-          <p className="text-white/90 text-lg">可愛的貓咪照片集</p>
-        </div>
-
-        {/* 隨機狗圖按鈕 */}
-        <div 
-          onClick={navigateToDogs} 
-          className="bg-gradient-to-r from-green-500 to-emerald-500 rounded-lg p-8 shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer text-center transform hover:scale-105"
-        >
-          <div className="bg-white/20 rounded-full w-24 h-24 flex items-center justify-center mx-auto mb-6">
-            <i className="fas fa-dog text-white text-4xl"></i>
-          </div>
-          <h2 className="text-3xl font-bold text-white mb-4">隨機狗圖</h2>
-          <p className="text-white/90 text-lg">可愛的狗狗照片集</p>
-        </div>
+  const { memes, displayedMemes, currentMemeIndex, memeLoading, error, reloadMemes, isGenerating, getAnotherMeme, previous, next } = useMemes();
+  const meme = currentMemeIndex >= 0 ? memes[displayedMemes[currentMemeIndex]] : null;
+  const hasFresh = displayedMemes.length < memes.length;
+  return <FunFrame nested title="隨機梗圖" subtitle="每次抽一張，也可以翻回前面看過的內容。">
+    <section className="tata-result" aria-label="抽圖結果" aria-busy={memeLoading}>
+      <div className="tata-result-toolbar">
+        <button type="button" className="tata-icon" onClick={previous} aria-label="上一張梗圖" disabled={currentMemeIndex <= 0}><ArrowLeft size={18} aria-hidden="true"/></button>
+        <button type="button" className="tata-button tata-button-primary" onClick={error||!memes.length?reloadMemes:getAnotherMeme} disabled={memeLoading||isGenerating||(!hasFresh&&!!memes.length&&!error)}><Shuffle size={17} aria-hidden="true"/>{error||(!memeLoading&&!memes.length)?'重新載入':'抽一張'}</button>
+        <button type="button" className="tata-icon" onClick={next} aria-label="下一張梗圖" disabled={currentMemeIndex >= displayedMemes.length-1}><ArrowRight size={18} aria-hidden="true"/></button>
+        <span className="tata-mono" aria-live="polite">{currentMemeIndex+1} / {displayedMemes.length}</span>
       </div>
-    </div>
-  );
+      <div className="tata-result-stage" aria-live="polite">
+        {memeLoading ? <p className="tata-result-status">正在載入梗圖…</p> : error || !memes.length ? <p className="tata-result-status">梗圖服務暫時沒有回傳內容，可以重試。</p> : meme ? <ResultImage key={meme.src} src={meme.src} alt={meme.title || '隨機梗圖'}/> : <p className="tata-result-status">按「抽一張」開始。</p>}
+      </div>
+      {!!memes.length && !hasFresh && <p className="tata-result-status">這批梗圖都看完了，可以翻看前面的結果。</p>}
+    </section>
+  </FunFrame>;
 }
 
-export default function FunComponent() {
-  return (
-    <div className="w-screen overflow-hidden">
-      <Routes>
-        <Route index element={<FunMainPage />} />
-        <Route path="memes" element={<MemesPage />} />
-        <Route path="cats" element={<CatsPage />} />
-        <Route path="dogs" element={<DogsPage />} />
-      </Routes>
-    </div>
-  );
+function AnimalPage({ kind, images, loading, error, reload }) {
+  const isCat=kind==='貓';
+  return <FunFrame nested title={'隨機'+kind+'圖'} subtitle={isCat ? '再看一組，你可能會遇到不同的貓。' : '每隻狗都有自己的表情，換一組看看。'}>
+    <section className="tata-result" aria-label={kind+'圖結果'} aria-busy={loading}>
+      <div className="tata-result-toolbar">
+        <button type="button" className="tata-button tata-button-primary" onClick={reload} disabled={loading}><Shuffle size={17} aria-hidden="true"/>{error?'重新載入':isCat?'更多貓貓':'更多狗狗'}</button>
+      </div>
+      {loading ? <p className="tata-result-status" role="status">照片載入中…</p> : error || !images.length ? <p className="tata-result-status" role="status">照片服務暫時沒有回傳內容，可以重試。</p> :
+        <div aria-live="polite" className="tata-animals">{images.slice(0,12).map((src,i)=><div key={src+'-'+i} className="tata-animal"><ResultImage src={src} alt={kind+'照片 '+(i+1)} lazy={i>2}/></div>)}</div>}
+    </section>
+  </FunFrame>;
 }
+export function CatsPage() {
+  const { catImages, loading, error, loadCatImages }=useCats();
+  const imgs=catImages.map(x => x?.url).filter(url=>typeof url==='string' && /^https?:\/\//i.test(url));
+  return <AnimalPage kind="貓" images={imgs} loading={loading} error={error} reload={loadCatImages}/>;
+}
+export function DogsPage() {
+  const { dogImages, loading, error, loadDogImages }=useDogs();
+  const imgs=dogImages.filter(url=>typeof url==='string' && /^https?:\/\//i.test(url));
+  return <AnimalPage kind="狗" images={imgs} loading={loading} error={error} reload={loadDogImages}/>;
+}
+export default FunMainPage;
