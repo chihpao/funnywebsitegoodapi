@@ -58,6 +58,13 @@ function Hero() {
       step(event.key === 'ArrowLeft' ? -1 : 1);
     }
   };
+  const followPhoto = event => {
+    if (event.pointerType !== 'mouse') return;
+    const surface = event.currentTarget;
+    const bounds = surface.getBoundingClientRect();
+    surface.style.setProperty('--photo-tilt', ((event.clientX - bounds.left) / bounds.width - .5) * 7 + 'deg');
+  };
+  const resetPhoto = event => event.currentTarget.style.removeProperty('--photo-tilt');
   const swipe = event => {
     const end = event.changedTouches[0];
     if (!touch.current || !end) return;
@@ -78,7 +85,7 @@ function Hero() {
         </div>
       </div>
       <figure className="tata-hero-photo" aria-label="TaTa 照片輪播" onKeyDown={keys}>
-        <div className="tata-cover" onTouchStart={event => { const point=event.touches[0]; touch.current=point ? { x:point.clientX, y:point.clientY } : null; }} onTouchEnd={swipe} onTouchCancel={()=>{touch.current=null;}}>
+        <div className="tata-cover" onPointerMove={followPhoto} onPointerLeave={resetPhoto} onTouchStart={event => { const point=event.touches[0]; touch.current=point ? { x:point.clientX, y:point.clientY } : null; }} onTouchEnd={swipe} onTouchCancel={()=>{touch.current=null;}}>
           <img key={photo.src} src={photo.src} alt={'TaTa 相簿照片 ' + (index + 1)} style={{ '--crop-wide':photo.desktop, '--crop-phone':photo.phone }} fetchpriority={index === 0 ? 'high' : 'auto'} decoding="async"/>
           <svg key={index} className="cat-print" viewBox="0 0 132 112" aria-hidden="true">
             <path d="M10 102 1 31 103 3l23 75z" fill="#b04934"/>

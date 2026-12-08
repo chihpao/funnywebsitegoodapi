@@ -1,3 +1,9 @@
 .tata-cover .cat-print { position: absolute; top: 1rem; right: 1rem; width: clamp(3.25rem, 13%, 6rem); pointer-events: none; transform-origin: center; animation: cat-stamp-in .45s ease-out both; }
 @keyframes cat-stamp-in { from { transform: rotate(-9deg) translateY(5px); } }
 @media (prefers-reduced-motion: reduce) { .tata-cover .cat-print { animation: none; } }
+
+.tata-cover > .cat-print { rotate: var(--photo-tilt, 0deg); transition: rotate .22s ease, scale .18s ease; }
+.tata-cover:active > .cat-print { scale: .93; }
+.cat-print path:last-child { animation: cat-ink 1.9s ease-in-out 2; }
+@keyframes cat-ink { 58% { opacity: .62; } }
+@media (prefers-reduced-motion: reduce) { .tata-cover > .cat-print,.tata-cover:active > .cat-print { rotate:none; scale:none; transition:none; } .cat-print path:last-child { animation:none; } }
