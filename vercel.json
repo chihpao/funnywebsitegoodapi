@@ -12,21 +12,17 @@
       "dest": "/pages/api/chatbot"
     },
     {
-      "src": "/stupidcat/api/chatbot",
-      "methods": [
-        "POST",
-        "OPTIONS"
-      ],
-      "dest": "https://backend-chatbot-psi.vercel.app/api/chatbot"
+      "src": "/stupidcat(?:/.*)?",
+      "headers": {
+        "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self' https://memes.tw https://api.thecatapi.com https://dog.ceo https://official-joke-api.appspot.com; font-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+        "Referrer-Policy": "no-referrer",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "continue": true
     },
     {
-      "src": "/stupidcat/api/(joke|memes|cats|dogs)",
-      "methods": [
-        "GET",
-        "HEAD",
-        "OPTIONS"
-      ],
-      "dest": "https://backend-chatbot-psi.vercel.app/api/$1"
+      "src": "/stupidcat/api/(chatbot|joke|memes|cats|dogs)",
+      "dest": "/api/stupidcat/$1"
     },
     {
       "handle": "filesystem"

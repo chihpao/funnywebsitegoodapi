@@ -1,3 +1,4 @@
+import { getSafeImageUrl } from '../services/safe-image.js';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Cat, Dice5, Dog, Shuffle } from 'lucide-react';
@@ -67,12 +68,12 @@ function AnimalPage({ kind, images, loading, error, reload }) {
 }
 export function CatsPage() {
   const { catImages, loading, error, loadCatImages }=useCats();
-  const imgs=catImages.map(x => x?.url).filter(url=>typeof url==='string' && /^https?:\/\//i.test(url));
+  const imgs=catImages.map(x => getSafeImageUrl(x?.url)).filter(Boolean);
   return <AnimalPage kind="貓" images={imgs} loading={loading} error={error} reload={loadCatImages}/>;
 }
 export function DogsPage() {
   const { dogImages, loading, error, loadDogImages }=useDogs();
-  const imgs=dogImages.filter(url=>typeof url==='string' && /^https?:\/\//i.test(url));
+  const imgs=dogImages.map(getSafeImageUrl).filter(Boolean);
   return <AnimalPage kind="狗" images={imgs} loading={loading} error={error} reload={loadDogImages}/>;
 }
 export default FunMainPage;

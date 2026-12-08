@@ -45,20 +45,6 @@ const InteractiveComponent = () => {
     return () => clearInterval(intervalYear);
   }, []);
 
-  // 載入 lottie-player script
-  useEffect(() => {
-    if (!customElements.get('lottie-player')) {
-      const script = document.createElement('script');
-      script.src = 'https://unpkg.com/@lottiefiles/lottie-player@2.0.8/dist/lottie-player.js';
-      script.async = true;
-      document.body.appendChild(script);
-
-      return () => {
-        document.body.removeChild(script);
-      };
-    }
-  }, []);
-
   return (
     <>
       <main id="site-main" className="tata-wrap tata-essay">
@@ -66,11 +52,7 @@ const InteractiveComponent = () => {
         <header className="tata-fun-header"><p className="tata-kicker"><span>ABOUT PAO</span></p><h1>站長自我介紹</h1><p>一篇留著自嘲的作者手記。</p></header>
         <div className="container mx-auto">
           <div className="flex justify-center mb-4">
-            <div
-              dangerouslySetInnerHTML={{
-                __html: `<lottie-player src="https://lottie.host/09c5791a-cce0-4f1a-9c4d-ae566c66f782/TdlWd2BQ6h.json" background="##FFFFFF" speed="1" style="width: min(270px, 78vw); height: min(270px, 78vw)" ${window.matchMedia('(prefers-reduced-motion: reduce)').matches ? '' : 'loop autoplay'}></lottie-player>`,
-              }}
-            />
+            <img className="tata-author-illustration" src={import.meta.env.BASE_URL + 'cat03.svg'} width="136" height="136" alt="" />
           </div>
           <div className="tata-essay-body">
             <div className="text-lg">

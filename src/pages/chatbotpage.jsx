@@ -12,6 +12,8 @@ import 'react-chatbot-kit/build/main.css';
 import '../styles/chatbot.css';
 import '../styles/typingIndicator.css';
 
+const storageKey = 'stupidcat:chatMessages:v1';
+
 /**
  * 聊天機器人頁面組件
  * 提供全屏聊天界面與 API 連接檢查功能
@@ -32,8 +34,7 @@ const ChatbotPage = () => {
     const checkApiAvailability = async () => {
       try {
         // 獲取環境變量或使用默認值
-        const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:10000';
-        const healthUrl = import.meta.env.BASE_URL === '/stupidcat/' ? ApiService.getApiUrl('/api/joke') : `${apiBaseUrl}/api/joke`;
+        const healthUrl = ApiService.getApiUrl('/api/joke');
         
         // 添加超時設置以避免長時間等待
         const controller = new AbortController();
@@ -117,12 +118,12 @@ const ChatbotPage = () => {
    */
   // 保存聊天記錄到本地存儲
   const saveMessages = (messages) => {
-    localStorage.setItem('chatMessages', JSON.stringify(messages));
+    localStorage.setItem(storageKey, JSON.stringify(messages));
   };
   
   // 從本地存儲加載聊天記錄
   const loadMessages = () => {
-    const savedMessages = localStorage.getItem('chatMessages');
+    const savedMessages = localStorage.getItem(storageKey);
     return savedMessages ? JSON.parse(savedMessages) : null;
   };
   
@@ -130,7 +131,7 @@ const ChatbotPage = () => {
    * 清除聊天歷史記錄並重新加載頁面
    */
   const clearChatHistory = () => {
-    localStorage.removeItem('chatMessages');
+    localStorage.removeItem(storageKey);
     window.location.reload();
   };
   
