@@ -1,3 +1,4 @@
+import './cat-entry.css';
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowDown, ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Expand, Sparkles, Dice5, BookOpen } from 'lucide-react';
@@ -79,7 +80,11 @@ function Hero() {
       <figure className="tata-hero-photo" aria-label="TaTa 照片輪播" onKeyDown={keys}>
         <div className="tata-cover" onTouchStart={event => { const point=event.touches[0]; touch.current=point ? { x:point.clientX, y:point.clientY } : null; }} onTouchEnd={swipe} onTouchCancel={()=>{touch.current=null;}}>
           <img key={photo.src} src={photo.src} alt={'TaTa 相簿照片 ' + (index + 1)} style={{ '--crop-wide':photo.desktop, '--crop-phone':photo.phone }} fetchpriority={index === 0 ? 'high' : 'auto'} decoding="async"/>
-          <span className="tata-cover-stamp" aria-hidden="true">TA TA<br/>ARCHIVE</span>
+          <svg key={index} className="cat-print" viewBox="0 0 132 112" aria-hidden="true">
+            <path d="M10 102 1 31 103 3l23 75z" fill="#b04934"/>
+            <path d="M25 42 21 20l25 14q19-8 38 1l19-11-2 27q17 25-9 40-30 15-55-1-24-14-12-48Z" fill="#f9edce" stroke="#30241a" strokeWidth="2"/>
+            <path d="M42 62q7-5 13 0m22 0q7-5 13 0m-26 8 3 3 3-3m-37 3-12-3m72 3 12-3" fill="none" stroke="#30241a" strokeWidth="2.5" strokeLinecap="round"/>
+          </svg>
         </div>
         <figcaption className="tata-cover-caption">
           <div><span className="tata-mono" aria-live="polite">{number(index + 1)} / {number(photos.length)}</span><span className="tata-cover-label">TaTa 相簿</span></div>
