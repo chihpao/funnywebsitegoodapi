@@ -1,10 +1,11 @@
 import { createChatBotMessage } from 'react-chatbot-kit';
 import ImageWidget from './widgets/ImageWidget';
+import { BOT_NAME, COMMANDS, INTRODUCTION } from './identity';
 
 const config = {
-  botName: "阿保AI Agent",
+  botName: BOT_NAME,
   initialMessages: [
-    createChatBotMessage("您好！我是阿保保保，請問有什麼可以為您服務的嗎？\n可用命令: /help, /joke, /cat, /dog"),
+    createChatBotMessage(INTRODUCTION + '\n\n可用指令：' + COMMANDS.map(([command]) => command).join('、')),
   ],
   customStyles: {
     botMessageBox: {

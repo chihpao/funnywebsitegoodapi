@@ -1,8 +1,10 @@
 import { ApiService } from '../../services/api';
 import { ChatUtils } from '../../utils/chatUtils';
+import { buildChatPrompt, COMMANDS, INTRODUCTION, redactContact } from './identity';
 
 class ActionProvider {
-  constructor(createChatBotMessage, setStateFunc, createClientMessage) {
+  constructor(createChatBotMessage, setStateFunc, createClientMessage, state) {
+    this.recent = state?.messages ?? [];
     this.createChatBotMessage = createChatBotMessage;
     this.setState = setStateFunc;
     this.createClientMessage = createClientMessage;
@@ -14,8 +16,6 @@ class ActionProvider {
    * @param {string} message - 使用者輸入的訊息
    */
   handleMessage = async (message) => {
-    console.log("handleMessage 被調用，訊息內容:", message);
-    
     try {
       // 檢測是否為特殊命令
       const command = ChatUtils.detectCommand(message);
@@ -38,10 +38,12 @@ class ActionProvider {
    */
   async handleChatbotResponse(message) {
     // 呼叫 API 服務層取得回應
-    const data = await ApiService.sendChatMessage(message);
+    const data = await ApiService.sendChatMessage(buildChatPrompt(message, this.recent));
     
     // 格式化並建立機器人回應訊息
-    const formattedReply = ChatUtils.formatBotMessage(data.reply);
+    const reply = ChatUtils.formatBotMessage(data.reply);
+    const formattedReply = redactContact(reply.startsWith(INTRODUCTION) && reply.length > INTRODUCTION.length
+      ? reply.slice(INTRODUCTION.length).trimStart() : reply);
     const botMessage = this.createChatBotMessage(formattedReply);
     console.log("建立聊天機器人訊息:", botMessage);
     
@@ -79,11 +81,7 @@ class ActionProvider {
    */
   handleHelp() {
     const helpMessage = this.createChatBotMessage(
-      "可用命令:<br>" +
-      "/help - 顯示此幫助訊息<br>" +
-      "/joke - 獲取隨機笑話<br>" +
-      "/cat - 獲取隨機貓咪圖片<br>" +
-      "/dog - 獲取隨機狗狗圖片"
+      '可用指令：\n' + COMMANDS.map(([command, label]) => command + ' ' + label).join('\n')
     );
     this.updateChatbotState(helpMessage);
   }
@@ -95,7 +93,7 @@ class ActionProvider {
     try {
       const jokeData = await ApiService.getRandomJoke();
       const jokeMessage = this.createChatBotMessage(
-        `${jokeData.setup}<br><br>${jokeData.punchline}`
+        `${jokeData.setup}\n\n${jokeData.punchline}`
       );
       this.updateChatbotState(jokeMessage);
     } catch (error) {
@@ -157,16 +155,10 @@ class ActionProvider {
     }
   }
   
-  /**
-   * 處理問候訊息
-   */
-  handleGreeting() {
-    console.log("handleGreeting 被調用");
-    const greetingMessage = this.createChatBotMessage("您好！很高興與您聊天。我是 TaTa 的 AI 助手，有什麼我能幫您的嗎？");
-    console.log("建立問候訊息:", greetingMessage);
-    this.updateChatbotState(greetingMessage);
+  replyLocally(message) {
+    this.updateChatbotState(this.createChatBotMessage(message));
   }
-  
+
   /**
    * 錯誤處理函數
    * @param {Error} error - 錯誤對象
@@ -181,7 +173,7 @@ class ActionProvider {
     });
     
     // 使用 ChatUtils 取得友好的錯誤訊息
-    const errorMsg = ChatUtils.getFriendlyErrorMessage(error);
+    const errorMsg = redactContact(ChatUtils.getFriendlyErrorMessage(error));
     
     const errorMessage = this.createChatBotMessage(errorMsg);
     console.log("建立錯誤訊息:", errorMessage);

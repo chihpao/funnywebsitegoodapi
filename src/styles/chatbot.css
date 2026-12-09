@@ -915,3 +915,7 @@ html, body {
     font-size: 0.75rem;
   }
 }
+.react-chatbot-kit-chat-bot-message {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

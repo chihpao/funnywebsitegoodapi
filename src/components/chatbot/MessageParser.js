@@ -1,3 +1,5 @@
+import { contactReply, INTRODUCTION } from './identity';
+
 class MessageParser {
   constructor(actionProvider, config) {
     this.actionProvider = actionProvider;
@@ -5,13 +7,14 @@ class MessageParser {
   }
 
   parse(message) {
-    const lowerCaseMessage = message.toLowerCase(); // 將使用者訊息轉換為小寫，方便比對
+    const input = message.trim();
+    const contact = contactReply(input);
+    if (contact) return this.actionProvider.replyLocally(contact);
 
-    if (lowerCaseMessage.includes("你好") || lowerCaseMessage.includes("您好") || lowerCaseMessage.includes("哈囉")) {
-      this.actionProvider.handleGreeting(); // 如果訊息包含問候語，則調用 ActionProvider 中的問候處理函數
-    } else {
-      this.actionProvider.handleMessage(message); // 否則，將使用者訊息傳遞給 ActionProvider 進行一般訊息處理 (例如發送給後端 AI 代理人)
+    if (/^(?:你是誰|你叫什麼名字|介紹一下你自己|請自我介紹|你好|您好|哈囉|hi|hello)[。！？?!\s]*$/iu.test(input)) {
+      return this.actionProvider.replyLocally(INTRODUCTION);
     }
+    return this.actionProvider.handleMessage(input);
   }
 }
 

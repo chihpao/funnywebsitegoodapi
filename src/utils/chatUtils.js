@@ -46,8 +46,7 @@ export const ChatUtils = {
       // 移除多餘空白
       let formattedMsg = message.trim();
       
-      // 處理換行符，確保在 HTML 中正確顯示
-      formattedMsg = formattedMsg.replace(/\n/g, '<br>');
+      formattedMsg = formattedMsg.replace(/<br\s*\/?\s*>/gi, '\n');
       
       return formattedMsg;
     },
